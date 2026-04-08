@@ -1,0 +1,106 @@
+<div class="auth-screen">
+  <div class="auth-blob blob1"></div>
+  <div class="auth-blob blob2"></div>
+
+  <div class="auth-container">
+    <!-- LEFT PANEL -->
+    <div class="auth-left">
+      <div class="auth-illustration">📐</div>
+      <div class="auth-logo">Quan<span>ment</span></div>
+      <div class="auth-tagline">Measure anything.<br>Convert everything.</div>
+      <div class="auth-pills">
+        <span class="auth-pill">📏 Length</span>
+        <span class="auth-pill">🌡️ Temperature</span>
+        <span class="auth-pill">🧪 Volume</span>
+        <span class="auth-pill">⚖️ Weight</span>
+      </div>
+      <div class="api-badge">🔗 Connected to Spring Boot API</div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="auth-right">
+      <div class="tab-row">
+        <button class="tab-btn" [class.active]="activeTab() === 'login'" (click)="switchTab('login')">Login</button>
+        <button class="tab-btn" [class.active]="activeTab() === 'signup'" (click)="switchTab('signup')">Signup</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="auth-panel" [class.active]="activeTab() === 'login'">
+        <div class="field-group">
+          <div class="field-label">Username</div>
+          <div class="field-wrap">
+            <input type="text" [(ngModel)]="login.username" placeholder="Enter username"
+              (keyup.enter)="doLogin()" />
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Password</div>
+          <div class="field-wrap">
+            <input [type]="showLoginPass ? 'text' : 'password'"
+              [(ngModel)]="login.password" placeholder="Enter password"
+              (keyup.enter)="doLogin()" />
+            <button class="eye-btn" type="button" (click)="showLoginPass = !showLoginPass">
+              {{ showLoginPass ? '🙈' : '👁' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="api-info-box">
+          <span class="api-dot"></span>
+          Calls <code>POST /auth/login</code> → returns JWT token
+        </div>
+
+        <button class="submit-btn" (click)="doLogin()" [disabled]="isLoading()">
+          <span *ngIf="!isLoading()">Login →</span>
+          <span *ngIf="isLoading()" class="spinner">⟳ Authenticating...</span>
+        </button>
+        <div class="auth-footer">
+          Don't have an account? <a (click)="switchTab('signup')">Sign up</a>
+        </div>
+      </div>
+
+      <!-- SIGNUP -->
+      <div class="auth-panel" [class.active]="activeTab() === 'signup'">
+        <div class="field-group">
+          <div class="field-label">Username</div>
+          <div class="field-wrap">
+            <input type="text" [(ngModel)]="signup.username" placeholder="Choose a username"
+              (keyup.enter)="doSignup()" />
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Password</div>
+          <div class="field-wrap">
+            <input [type]="showSignupPass ? 'text' : 'password'"
+              [(ngModel)]="signup.password" placeholder="Create a password"
+              (keyup.enter)="doSignup()" />
+            <button class="eye-btn" type="button" (click)="showSignupPass = !showSignupPass">
+              {{ showSignupPass ? '🙈' : '👁' }}
+            </button>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Confirm Password</div>
+          <div class="field-wrap">
+            <input type="password" [(ngModel)]="signup.confirmPassword"
+              placeholder="Repeat password" (keyup.enter)="doSignup()" />
+          </div>
+        </div>
+
+        <div class="api-info-box">
+          <span class="api-dot"></span>
+          Calls <code>POST /auth/signup</code> → returns JWT token
+        </div>
+
+        <button class="submit-btn" (click)="doSignup()" [disabled]="isLoading()">
+          <span *ngIf="!isLoading()">Create Account →</span>
+          <span *ngIf="isLoading()" class="spinner">⟳ Creating account...</span>
+        </button>
+        <div class="auth-footer">
+          Already have an account? <a (click)="switchTab('login')">Login</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

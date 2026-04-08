@@ -1,0 +1,179 @@
+<div class="app-wrapper">
+
+  <!-- ── NAVBAR ─────────────────────────────────────────────────────────── -->
+  <nav class="topnav">
+    <div class="nav-logo">Quan<span>ment</span></div>
+    <div class="nav-right">
+      <button class="history-btn" (click)="toggleHistory()">
+        🕐 {{ showHistory() ? 'Hide' : 'History' }}
+      </button>
+      <div class="user-chip" (click)="toggleUserMenu()">
+        <div class="user-avatar">{{ userInitial }}</div>
+        <span class="user-name">{{ user?.username }}</span>
+        <span class="caret">▾</span>
+        <div class="user-dropdown" [class.open]="showUserMenu()">
+          <div class="dropdown-item">👤 {{ user?.username }}</div>
+          <div class="dropdown-item danger" (click)="logout()">🚪 Logout</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── BANNER ─────────────────────────────────────────────────────────── -->
+  <div class="welcome-banner">Welcome To Quantity Measurement</div>
+
+  <main class="app-main">
+
+    <!-- ── TYPE SELECTOR ──────────────────────────────────────────────── -->
+    <div class="section-label">Choose Type</div>
+    <div class="type-grid">
+      <div
+        *ngFor="let t of typeCards"
+        class="type-card"
+        [class]="t.cssClass"
+        [class.active]="currentType() === t.key"
+        (click)="selectType(t.key)"
+      >
+        <div class="type-icon">{{ t.icon }}</div>
+        <div class="type-name">{{ t.label }}</div>
+      </div>
+    </div>
+
+    <!-- ── OPERATION TABS ─────────────────────────────────────────────── -->
+    <div class="section-label">Operation</div>
+    <div class="op-tabs">
+      <button
+        *ngFor="let op of operations"
+        class="op-tab"
+        [class.active]="activeOperation() === op.key"
+        (click)="selectOperation(op.key)"
+      >
+        <span class="op-icon">{{ op.icon }}</span>
+        <span class="op-label">{{ op.label }}</span>
+      </button>
+    </div>
+
+    <!-- ── CALCULATOR CARD ────────────────────────────────────────────── -->
+    <div class="converter-card">
+
+      <!-- THIS quantity row -->
+      <div class="input-row">
+        <div class="input-col">
+          <label class="input-label">
+            {{ activeOperation() === 'convert' ? 'From Value' : 'First Value' }}
+          </label>
+          <input class="big-input" type="number" [(ngModel)]="thisValue" />
+        </div>
+        <div class="input-col">
+          <label class="input-label">
+            {{ activeOperation() === 'convert' ? 'From Unit' : 'First Unit' }}
+          </label>
+          <select class="unit-select" [(ngModel)]="thisUnit">
+            <option *ngFor="let u of currentUnits" [value]="u">
+              {{ UNIT_LABELS[u] }} ({{ UNIT_ABBREV[u] }})
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Operation symbol badge -->
+      <div class="op-badge">{{ getOperationSymbol() }}</div>
+
+      <!-- THAT quantity row (for add/subtract/divide/compare) -->
+      <div class="input-row" *ngIf="showThatRow">
+        <div class="input-col">
+          <label class="input-label">Second Value</label>
+          <input class="big-input" type="number" [(ngModel)]="thatValue" />
+        </div>
+        <div class="input-col">
+          <label class="input-label">Second Unit</label>
+          <select class="unit-select" [(ngModel)]="thatUnit">
+            <option *ngFor="let u of currentUnits" [value]="u">
+              {{ UNIT_LABELS[u] }} ({{ UNIT_ABBREV[u] }})
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TARGET unit row (for convert) -->
+      <div class="input-row" *ngIf="showTargetUnit">
+        <div class="input-col" style="grid-column: 2">
+          <label class="input-label">To Unit</label>
+          <select class="unit-select" [(ngModel)]="targetUnit">
+            <option *ngFor="let u of currentUnits" [value]="u">
+              {{ UNIT_LABELS[u] }} ({{ UNIT_ABBREV[u] }})
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="action-row">
+        <button class="swap-btn-sm" (click)="swapUnits()" title="Swap units">⇌ Swap</button>
+        <button class="calc-btn" (click)="calculate()" [disabled]="isLoading()">
+          <span *ngIf="!isLoading()">Calculate ⚡</span>
+          <span *ngIf="isLoading()" class="loading-text">⟳ Calling API...</span>
+        </button>
+      </div>
+
+      <!-- API endpoint indicator -->
+      <div class="endpoint-strip">
+        <span class="endpoint-dot"></span>
+        <span class="endpoint-text">
+          POST /api/quantities/{{ activeOperation() === 'convert' ? 'conversion' : activeOperation() }}
+        </span>
+        <span class="endpoint-server">localhost:8080</span>
+      </div>
+
+      <!-- Result strip -->
+      <div class="result-strip" *ngIf="result() && !result()!.error">
+        <div class="result-meta">
+          <div class="result-label">Result</div>
+          <div class="result-value">{{ formatResult(result()!) }}</div>
+          <div class="result-sub" *ngIf="result()!.operation">
+            Operation: <strong>{{ result()!.operation }}</strong>
+          </div>
+        </div>
+        <div class="result-breakdown">
+          <div class="breakdown-row">
+            <span class="bd-label">Input</span>
+            <span class="bd-val">{{ result()!.thisValue }} {{ result()!.thisUnit }}</span>
+          </div>
+          <div class="breakdown-row" *ngIf="result()!.thatValue">
+            <span class="bd-label">Second</span>
+            <span class="bd-val">{{ result()!.thatValue }} {{ result()!.thatUnit }}</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="bd-label">Output</span>
+            <span class="bd-val result-highlight">{{ result()!.resultValue }} {{ result()!.resultUnit }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end converter-card -->
+
+    <!-- ── HISTORY PANEL ──────────────────────────────────────────────── -->
+    <div class="history-section" *ngIf="showHistory()">
+      <div class="section-label" style="margin-bottom:16px">
+        History — {{ activeOperation() | uppercase }}
+        <button class="refresh-btn" (click)="loadHistory()">↻ Refresh</button>
+      </div>
+
+      <div class="history-loading" *ngIf="historyLoading()">⟳ Loading history...</div>
+
+      <div class="history-list" *ngIf="!historyLoading()">
+        <div class="empty-history" *ngIf="historyList().length === 0">
+          No history found for this operation.
+        </div>
+        <div class="history-item" *ngFor="let h of historyList()">
+          <div class="hist-left">
+            <span class="hist-badge">{{ h.operation }}</span>
+            <span class="hist-expr">{{ h.resultString || (h.thisValue + ' ' + h.thisUnit + ' → ' + h.resultValue + ' ' + h.resultUnit) }}</span>
+          </div>
+          <span class="hist-err" *ngIf="h.error">⚠️ Error</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
